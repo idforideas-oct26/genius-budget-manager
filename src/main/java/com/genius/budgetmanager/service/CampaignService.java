@@ -56,7 +56,7 @@ public class CampaignService {
             summary.setRemaining(null);
             summary.setPercentageUsed(null);
         } else {
-            summary.setRemaining(campaign.getBudget() - campaign.getBudget());
+            summary.setRemaining(campaign.getBudget() - campaign.getSpent());
             summary.setPercentageUsed(
                     Math.round((campaign.getSpent() / campaign.getBudget()) * 10000.0) / 100.0);
         }

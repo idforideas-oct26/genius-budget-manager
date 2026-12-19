@@ -55,7 +55,35 @@ class CampaignControllerTest {
                                 .andExpect(jsonPath("$.client").value("SuenoSimple"))
                                 .andExpect(jsonPath("$.totalBudget").value(120000.0))
                                 .andExpect(jsonPath("$.spent").value(67800.0))
+                                .andExpect(jsonPath("$.remaining").value(52200.0))
                                 .andExpect(jsonPath("$.percentageUsed").exists());
+        }
+
+        @Test
+        @DirtiesContext
+        void getBudgetSummary_campaignWithoutExpenses_returnsFullBudget() throws Exception {
+                Campaign campaign = campaignRepository.saveCampaign(new Campaign(
+                                null, "Prueba BM-06", "SuenoSimple", "display", "draft",
+                                25000.0, 0.0, "ARS", null, null));
+
+                mockMvc.perform(get("/api/campaigns/{id}/summary", campaign.getId()))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.spent").value(0.0))
+                                .andExpect(jsonPath("$.remaining").value(25000.0));
+        }
+
+        @Test
+        @DirtiesContext
+        void getBudgetSummary_campaignWithFullySpentBudget_returnsZeroRemaining() throws Exception {
+                Campaign campaign = campaignRepository.saveCampaign(new Campaign(
+                                null, "Prueba BM-06 - consumo total", "SuenoSimple", "display", "active",
+                                40000.0, 40000.0, "ARS", null, null));
+
+                mockMvc.perform(get("/api/campaigns/{id}/summary", campaign.getId()))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.totalBudget").value(40000.0))
+                                .andExpect(jsonPath("$.spent").value(40000.0))
+                                .andExpect(jsonPath("$.remaining").value(0.0));
         }
 
         @Test
